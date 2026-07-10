@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Builder</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f0f13;
+      color: #e2e2e8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      background: #1a1a24;
+      border: 1px solid #2a2a3a;
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 680px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #9ca3af;
+      margin-bottom: 0.5rem;
+    }
+
+    .field { margin-bottom: 1.5rem; }
+
+    .drop-zone {
+      border: 2px dashed #2e2e42;
+      border-radius: 10px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: #111119;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: #7c3aed;
+      background: #1a0d3a;
+    }
+
+    .drop-zone input[type="file"] {
+      display: none;
+    }
+
+    .drop-zone-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+    .drop-zone-text { color: #6b7280; font-size: 0.9rem; }
+    .drop-zone-text span { color: #a78bfa; text-decoration: underline; cursor: pointer; }
+
+    .file-name {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: #60a5fa;
+      display: none;
+    }
+
+    textarea {
+      width: 100%;
+      background: #111119;
+      border: 1px solid #2a2a3a;
+      border-radius: 10px;
+      color: #e2e2e8;
+      font-size: 0.9rem;
+      padding: 0.85rem 1rem;
+      resize: vertical;
+      min-height: 160px;
+      line-height: 1.5;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #7c3aed;
+    }
+
+    textarea::placeholder { color: #4b5563; }
+
+    input[type="text"] {
+      width: 100%;
+      background: #111119;
+      border: 1px solid #2a2a3a;
+      border-radius: 10px;
+      color: #e2e2e8;
+      font-size: 0.9rem;
+      padding: 0.75rem 1rem;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #7c3aed;
+    }
+
+    input[type="text"]::placeholder { color: #4b5563; }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button[type="submit"]:hover:not(:disabled) { opacity: 0.9; }
+    button[type="submit"]:active:not(:disabled) { transform: scale(0.99); }
+    button[type="submit"]:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .status {
+      margin-top: 1.25rem;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status.loading {
+      background: #1a1f3a;
+      border: 1px solid #2a3060;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .status.error {
+      background: #2a0f0f;
+      border: 1px solid #6b1a1a;
+      color: #fca5a5;
+      display: block;
+    }
+
+    .status.error pre {
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #f87171;
+      opacity: 0.8;
+    }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid #3b4a8a;
+      border-top-color: #60a5fa;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-top: 0.5rem;
+    }
+
+    .step { font-size: 0.8rem; color: #6b7280; }
+    .step.active { color: #93c5fd; }
+    .step.done { color: #4ade80; }
+    .step.done::before { content: "✓ "; }
+    .step.active::before { content: "→ "; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>CV Builder</h1>
+    <p class="subtitle">Upload your resume + paste a job description → get a tailored PDF</p>
+
+    <form id="form">
+      <div class="field">
+        <label>Resume (.tex from Overleaf or .pdf)</label>
+        <div class="drop-zone" id="dropZone">
+          <input type="file" id="resumeInput" name="resume" accept=".pdf,.tex" required />
+          <div class="drop-zone-icon">📄</div>
+          <div class="drop-zone-text">
+            Drag & drop your <strong>.tex</strong> or <strong>.pdf</strong> here, or <span onclick="document.getElementById('resumeInput').click()">browse</span>
+          </div>
+          <div class="file-name" id="fileName"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Job Description</label>
+        <textarea
+          name="jd"
+          id="jdInput"
+          placeholder="Paste the full job description here…"
+          required
+        ></textarea>
+      </div>
+
+      <div class="field">
+        <label>Output Filename</label>
+        <input type="text" id="fileNameInput" placeholder="tailored_resume" />
+      </div>
+
+      <button type="submit" id="submitBtn">Generate Tailored Resume</button>
+    </form>
+
+    <div class="status loading" id="statusLoading">
+      <div class="spinner"></div>
+      <div>
+        <div id="statusMsg">Working…</div>
+        <div class="steps" id="steps"></div>
+      </div>
+    </div>
+
+    <div class="status error" id="statusError">
+      <strong>Error</strong>
+      <pre id="errorDetails"></pre>
+    </div>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("resumeInput");
+    const fileName = document.getElementById("fileName");
+    const form = document.getElementById("form");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusLoading = document.getElementById("statusLoading");
+    const statusError = document.getElementById("statusError");
+    const statusMsg = document.getElementById("statusMsg");
+    const stepsEl = document.getElementById("steps");
+    const errorDetails = document.getElementById("errorDetails");
+    const fileNameInput = document.getElementById("fileNameInput");
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files[0]) {
+        fileName.textContent = fileInput.files[0].name;
+        fileName.style.display = "block";
+      }
+    });
+
+    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-over");
+      const file = e.dataTransfer.files[0];
+      const allowed = ["application/pdf", "application/x-tex", "text/x-tex", "text/plain"];
+      const isTex = file && file.name.toLowerCase().endsWith(".tex");
+      if (file && (file.type === "application/pdf" || isTex)) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+        fileName.textContent = file.name;
+        fileName.style.display = "block";
+      }
+    });
+
+    const STEPS = [
+      "Extracting resume text from PDF",
+      "Sending to Gemini for tailoring",
+      "Compiling LaTeX to PDF",
+      "Finalizing download",
+    ];
+
+    function showSteps(activeIndex) {
+      stepsEl.innerHTML = STEPS.map((s, i) => {
+        const cls = i < activeIndex ? "done" : i === activeIndex ? "active" : "step";
+        return `<div class="step ${cls}">${s}</div>`;
+      }).join("");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusLoading.style.display = "none";
+      statusError.style.display = "none";
+
+      const fd = new FormData(form);
+      submitBtn.disabled = true;
+      statusLoading.style.display = "flex";
+      statusMsg.textContent = "Processing your resume…";
+      showSteps(0);
+
+      // Simulate step progression while waiting
+      let stepIdx = 0;
+      const stepTimer = setInterval(() => {
+        stepIdx = Math.min(stepIdx + 1, STEPS.length - 2);
+        showSteps(stepIdx);
+      }, 4000);
+
+      try {
+        const res = await fetch("/generate", { method: "POST", body: fd });
+
+        clearInterval(stepTimer);
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({ error: "Unknown error" }));
+          statusLoading.style.display = "none";
+          statusError.style.display = "block";
+          errorDetails.textContent = data.details ? `${data.error}\n\n${data.details}` : data.error;
+          return;
+        }
+
+        showSteps(STEPS.length - 1);
+        statusMsg.textContent = "Downloading your resume…";
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        const customName = fileNameInput.value.trim().replace(/\.pdf$/i, "") || "tailored_resume";
+        a.download = customName + ".pdf";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+
+        statusLoading.style.display = "none";
+
+      } catch (err) {
+        clearInterval(stepTimer);
+        statusLoading.style.display = "none";
+        statusError.style.display = "block";
+        errorDetails.textContent = err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
